@@ -1,0 +1,54 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '2.7.6'
+	id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+	id 'jacoco'
+	id 'org.sonarqube' version '3.5.0.2730'	
+}
+
+group = 'com.pinelabs.instore'
+version = '1.0.2'
+sourceCompatibility = '11'
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'com.microsoft.sqlserver:mssql-jdbc:11.2.1.jre11'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	implementation 'org.projectlombok:lombok:1.18.24'
+	annotationProcessor 'org.projectlombok:lombok'
+	implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+	implementation 'com.google.code.gson:gson'
+	implementation 'org.apache.commons:commons-lang3:3.12.0'
+	implementation files('libs/LoggingAPI-0.0.1-SNAPSHOT.jar')
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	implementation group: 'org.jasypt', name: 'jasypt', version: '1.9.3'
+	implementation('com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.3')
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'com.nimbusds:nimbus-jose-jwt:9.37.3'
+}
+
+configurations {
+	configureEach {
+		exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+    	ignoreFailures = true	
+	finalizedBy jacocoTestReport         // report is always generated after tests run
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn test                       // tests are required to run before generating the report
+	reports {
+		xml.required = true
+		html.required = true
+		csv.required = false
+	}
+}

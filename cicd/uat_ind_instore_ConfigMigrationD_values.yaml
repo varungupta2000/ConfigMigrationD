@@ -1,0 +1,72 @@
+release:
+  namespace: instore-uat
+replicaCount: 1
+
+image:
+  repository: nexus.pinelabs.com:10433/offline/instore-configmigrationd-java/uat/instore-uat
+  pullPolicy: IfNotPresent
+  tag: "configmigrationd"
+
+imagePullSecrets:
+  - name: "pinelabs-registry-nexus-new-regcred"
+nameOverride: ""
+fullnameOverride: "instore-configmigrationd-uat"
+
+service:
+  type: ClusterIP
+  port: 9197
+
+resources:
+   limits:
+     cpu: 300m
+     memory: 500Mi
+   requests:
+     cpu: 200m
+     memory: 400Mi
+  
+profile:
+ - name: "ACTIVE_PROFILE"
+   value: "uat"
+ - name: "Djasypt.encryptor.password"
+   value: "p!neL@bs"  
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+          
+readinessProbe: 
+  failureThreshold: 3 
+  httpGet:
+    path: "/metrics/health" 
+    port: 9197
+    scheme: HTTP 
+  initialDelaySeconds: 105
+  periodSeconds: 10 
+  successThreshold: 1
+  timeoutSeconds: 8  
+  
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
